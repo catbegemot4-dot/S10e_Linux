@@ -1,5 +1,18 @@
 # Źródła — przypięte commity
 
+## Gałąź `beyond0lte` (Galaxy S10e): jądro i U-Boot z drzewa S10e
+
+Na tej gałęzi jądro i bootloader pochodzą z drzewa S10e, nie z serii patchy na S10+ opisanej niżej.
+Pobiera je `scripts/fetch-s10e-sources.sh` do `sources/` (katalog ignorowany przez git).
+
+| rola | URL | commit | uwagi |
+|---|---|---|---|
+| jądro S10e | https://github.com/pulpoff/linux-beyond0lte | `afb7f3a2aed7983cfe75a920e254bb72247933be` (branch `main`) | Linux 7.2.15, wydanie `7.2.15-s10e-2`; DT nie jest w tym drzewie, siedzi w U-Boocie |
+| U-Boot (baza) | https://github.com/chiffathefox/u-boot | `dec4927b4ad5b789b0854050096fc80250627de7` (branch `exynos9820`) | baza `u-boot-s10e.patch` |
+| patch U-Boota S10e | `mobian/uboot/u-boot-s10e.patch` w drzewie jądra S10e | — | dodaje `exynos9820-beyond0lte.dts`, `exynos-mobile.env` i dtsi; sprawdzony: nakłada się czysto na powyższy commit |
+
+Poniższe źródła dotyczą serii S10+ (`patches/`, `patches-uboot/`, `droidian/`), której ta gałąź nie używa.
+
 Nic w tym repo nie jest skopiowanym drzewem. Każde źródło pobiera się skryptem
 `scripts/fetch-sources.sh` do `sources/` (katalog ignorowany przez git).
 

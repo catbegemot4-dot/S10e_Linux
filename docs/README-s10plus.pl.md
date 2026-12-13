@@ -1,3 +1,6 @@
+> **Zarchiwizowany opis portu S10+ (beyond2lte), od ktorego zaczelo to repozytorium.**
+> Zostaje tylko jako material pomocniczy; opis S10e (beyond0lte) jest w [`../README.md`](../README.md).
+
 ### Linux na Samsungu Galaxy S10+ (SM-G975F, Exynos 9820)
 
 [English](README.md) | **Polski**

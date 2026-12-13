@@ -1,114 +1,73 @@
-### Linux on the Samsung Galaxy S10+ (SM-G975F, Exynos 9820)
+### Linux on the Samsung Galaxy S10e (SM-G970F, Exynos 9820)
 
-**English** | [Polski](README.pl.md)
+Mainline Linux for the **Exynos** Galaxy S10e (`beyond0lte`). On this branch the **kernel and the
+bootloader come from the S10e tree**, not from the S10+ patch series this repository started as.
 
-Mainline-based Linux for the **Exynos** Galaxy S10+ (`beyond2lte`): our own U-Boot
-bootloader (upstream U-Boot plus the patches in `patches-uboot/`), a mainline-based
-kernel, and a full **Droidian** device adaptation (Plasma Mobile with a One UI look).
+> This is **only** for the Exynos **SM-G970F** (`beyond0lte`). It is **not** for the S10 / S10+
+> (`beyond1lte` / `beyond2lte`) nor for any Snapdragon model. Flashing it on another model will not
+> boot and can brick the device.
 
-> This is **only** for the Exynos **SM-G975F** (`beyond2lte`). It is **not** for the
-> Snapdragon S10+ (SM-G975U / SM-G975W), nor for the S10 / S10e. Flashing it on another
-> model will not boot and can brick the device.
+### Where the kernel and U-Boot come from
 
-Ready-to-flash images are on the [Releases page](https://github.com/gangg111/S10Plus_Linux/releases/latest).
-
-### What works
-
-Two images are offered. **pmOS** is a small quick-start to confirm your phone boots this
-stack; **Droidian** is the full daily driver.
-
-| | pmOS (quick-start) | Droidian (full) |
+| part | source | pin |
 |---|---|---|
-| Boots via our U-Boot | yes | yes |
-| Display | simple framebuffer | 60 fps, hardware DECON pipeline |
-| Touch | yes | yes |
-| Wi-Fi | no | yes (BCM4375) |
-| Mobile data / calls | no | yes (needs a SIM) |
-| Audio (speaker + mics) | no | yes |
-| Camera | no | yes (Camera2 / libcamera path) |
-| Hardware video decode | no | yes (MFC: H.264 / HEVC) |
-| GPS, sensors, fingerprint | no | GPS + sensors yes; fingerprint partial |
-| Deep sleep (suspend to RAM) | no | yes, hands-free auto-suspend with ~1 s wake |
-| Desktop | console / framebuffer | Plasma Mobile, One UI theme |
+| kernel | [pulpoff/linux-beyond0lte](https://github.com/pulpoff/linux-beyond0lte), branch `main` | `afb7f3a2aed7` (Linux 7.2.15, release `7.2.15-s10e-2`) |
+| U-Boot | [chiffathefox/u-boot](https://github.com/chiffathefox/u-boot), branch `exynos9820`, plus `mobian/uboot/u-boot-s10e.patch` from the kernel tree | `dec4927b4ad5` |
 
-Status is honest and moving; the Droidian image is the real phone the author uses daily.
+The kernel tree is stable v7.2.15 plus the Exynos 9820 work of
+[chiffathefox/exynos-9820-mainline-linux](https://github.com/chiffathefox/exynos-9820-mainline-linux) plus the
+S10e changes. **The device tree is not in the kernel tree**: `u-boot-s10e.patch` adds
+`exynos9820-beyond0lte.dts` to U-Boot, which hands its own DTB to Linux.
 
-### Before you start (read this)
+```
+scripts/fetch-s10e-sources.sh     # clones both pins into sources/ and applies u-boot-s10e.patch
+scripts/build-s10e-kernel.sh      # Image + modules into sources/build-s10e (needs clang, lld, flex, bison, ...)
+```
 
-- **Flashing the rootfs wipes userdata** (all your Android data). Back it up first.
-- Your **bootloader must be unlocked** (OEM unlocking). On an Exynos Samsung this trips
-  **Knox permanently** (warranty bit) and cannot be undone.
-- The **first partition layer (efs / IMEI / keys) is never touched** by these images.
-- You can always go back to stock Android with Odin (see **Recovery** below).
-- Do this with a **charged battery** and a cable you trust.
+The build script runs the commands of the kernel's own README (`mobian/kernel.config` as `.config`,
+`olddefconfig`, `LLVM=1`, `LOCALVERSION=` on every `make`). On NixOS the tools can come from
+`nix-shell -p gnumake clang lld llvm flex bison bc perl openssl elfutils ncurses pkg-config`.
+Pins can be overridden with `KERNEL_COMMIT` / `UBOOT_COMMIT` (full SHA-1). Everything under
+`sources/` is git-ignored.
 
-### You need
+What was checked when the scripts were written: both pins exist, `u-boot-s10e.patch` applies cleanly
+on the U-Boot pin, and `olddefconfig` accepts `mobian/kernel.config`. A full kernel and U-Boot build
+and a boot on the phone were **not** run from here.
 
-- A Samsung Galaxy S10+ **SM-G975F**.
-- A Windows PC with **Odin 3.14+** and the **Samsung USB drivers** installed
-  (on Linux you can use **Heimdall** instead).
-- A USB cable.
-- The files for your chosen variant, from the [latest release](https://github.com/gangg111/S10Plus_Linux/releases/latest):
-  - **Droidian (full):** `droidian-boot-s10plus.tar.md5` (its own kernel, flashes to
-    **boot**) and `droidian-userdata.tar.md5.xz` (the rootfs, compressed; decompress with
-    `unxz` to `droidian-userdata.tar.md5`, flashes to **userdata**).
-  - **pmOS (quick-start):** `uboot-s10plus.tar.md5` (our U-Boot, flashes to **boot**) and
-    `pmos-s10plus-userdata.tar.md5` (the rootfs, flashes to **userdata**).
+### What this branch no longer uses
 
-> The Droidian image is a snapshot: the device parts (kernel with deep sleep, One UI
-> adaptation) are current, the base distribution packages are from a recent Droidian build.
+`patches/`, `patches-uboot/` and `droidian/` are the S10+ (`beyond2lte`) port by Artur Szafraniec.
+They are written against vanilla Linux v7.2.0, U-Boot upstream and the LineageOS beyond2lte kernel, not
+against the S10e tree, so nothing here applies them. They stay in the repository as reference
+(`docs/README-s10plus.md` describes them). The Droidian packaging needs an Android kernel and cannot
+run on the mainline S10e kernel.
 
-### Install with Odin (Windows)
+### What works on the S10e kernel
 
-1. On stock Android, enable **Settings → Developer options → OEM unlocking**.
-2. Power the phone off. Enter **Download mode**: with the phone off, hold **Volume Up +
-   Volume Down together**, then plug the USB cable into the PC. A warning screen appears;
-   press **Volume Up** to continue. If the bootloader is still locked, **long-press Volume
-   Up** to unlock it (this wipes the phone).
-3. Open **Odin**. The phone shows up as a blue **Added!!** box in the log.
-4. **Flash the boot image.** Put your variant's boot file in the **AP** slot and press
-   **Start**: `droidian-boot-s10plus.tar.md5` for Droidian, or `uboot-s10plus.tar.md5` for
-   pmOS. (Inside each archive the file is `boot.img`, so Odin targets the boot partition.)
-5. **Flash the rootfs.** Back in Download mode, put the userdata file in **AP** and press
-   **Start**. This writes the Linux rootfs to userdata and **wipes Android**.
-   - Droidian: first decompress once with `unxz droidian-userdata.tar.md5.xz`, which gives
-     `droidian-userdata.tar.md5`; flash that.
-   - pmOS: flash `pmos-s10plus-userdata.tar.md5` directly.
-6. Reboot. Droidian boots straight into Plasma Mobile. pmOS comes up through our U-Boot,
-   which finds the EFI system partition inside userdata and boots the mainline kernel.
+Taken from the kernel's README at the pin; it is the authority and is more detailed:
 
-Leave **BL**, **CP** and **CSC** empty in Odin, and keep **Re-Partition** off. Odin reads
-only `ustar` archives with an appended MD5; the files above are packed exactly that way.
+- display 1080x2280 (S6E3FA7) with brightness, colour, panel self-refresh and an always-on display;
+  Mali-G76 GPU through panfrost; S6SY761 touchscreen with double tap to wake;
+- Wi-Fi and Bluetooth (BCM4375), speaker and microphones (CS47L93 codec, CS35L41 amplifiers),
+  modem (calls, SMS, LTE data), sensor hub (accelerometer, light, proximity, compass);
+- cameras (S5K2L4 wide with AK7375 autofocus, S5K3P9 ultra-wide, S5K3J1 front), MFC hardware video decode,
+  USB device and host mode, USB-C DisplayPort to HDMI docks, MAX77705 charging and fuel gauge;
+- suspend to idle (the phone sleeps after the screen goes off), SoC watchdog.
 
-### First boot and login
+Not done there: GPS, the fingerprint sensor (S-Boot locks its SPI bus to the secure world), NFC beyond the
+driver probing, VoLTE, the SoC's own deep sleep in everyday use, MFC encode.
 
-- The first boot is slower (filesystem resize). Give it a minute.
-- **Droidian** logs in as user `droidian`. The default password is `1234`. Change it.
-- **pmOS** boots to the generic postmarketOS image; use the credentials baked into that
-  image. (If you are unsure, flash Droidian instead; it is the supported daily driver.)
+### Installing it
 
-### Recovery (back to stock Android)
-
-1. Download the **stock firmware** for your exact SM-G975F (match your region / CSC) from a
-   firmware source you trust. It comes as four files: BL, AP, CP, CSC.
-2. In Odin, load BL/AP/CP/CSC into their slots and flash. This restores Android.
-3. Knox stays tripped (that is permanent), but the phone is a normal S10+ again.
-
-### Build from source
-
-- **Droidian**: [`droidian/`](droidian/README.md) has every change of the port as patch
-  series against pinned upstream commits (kernel, shell, settings, camera, device
-  adaptation, image recipe) and scripts that build the packages, the image and the two Odin
-  files, on Linux or in WSL2. Applying the series gives the same source trees the working
-  phone was built from. The only file you bring yourself is Samsung's audio DSP firmware.
-- **U-Boot**: upstream U-Boot plus `patches-uboot/` (see `patches-uboot/README.md`), packed
-  for Odin by `scripts/pack-uboot-odin.sh`.
-- **pmOS rootfs**: packed for Odin by `scripts/pack-pmos-odin.sh`.
-- **Mainline kernel series** (pmOS path): `patches/`, `scripts/`, `SOURCES.md`; see
-  `docs/mainline-submission.md` for the developer and upstreaming notes.
+The phone keeps LineageOS. U-Boot goes into the **recovery** partition and boots a Debian root file system
+from a partition labelled `linux`, carved out of the end of `userdata`. The kernel tree's `mobian/zip/` builds
+a LineageOS recovery zip (`adb sideload`) that does this; `mobian/README.md` there describes the boot menu,
+the initramfs and the services. Installing **changes the partition table and can wipe Android's data**: back up
+first, and read those READMEs before flashing anything. The bootloader must be unlocked.
 
 ### Credits and license
 
-Port and adaptation by **Artur Szafraniec**. The kernel and U-Boot changes are submitted as
-regular upstream patches (see `docs/mainline-submission.md` and `patches-uboot/`). Each
-component keeps the license of its upstream project.
+S10e kernel, U-Boot patch and userspace: [pulpoff/linux-beyond0lte](https://github.com/pulpoff/linux-beyond0lte),
+built on [chiffathefox's Exynos 9820 tree](https://github.com/chiffathefox/exynos-9820-mainline-linux).
+The S10+ port this repository was forked from: **Artur Szafraniec**
+(`gangg111/S10Plus_Linux`). Each component keeps the license of its upstream project.

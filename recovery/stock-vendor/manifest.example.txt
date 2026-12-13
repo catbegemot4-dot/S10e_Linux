@@ -1,0 +1,8 @@
+# partition<TAB>raw image<TAB>sha256
+# Partition names must match /dev/block/platform/13d60000.ufs/by-name on the phone. Check them first.
+# Images come from the same firmware build as the bootloader on the phone (for example G970FXXUHHXJ1).
+# Lines are examples only; the real list depends on the partitions your build has.
+#vendor	/path/to/vendor.img	<sha256>
+#boot	/path/to/boot.img	<sha256>
+#dtbo	/path/to/dtbo.img	<sha256>
+#vbmeta	/path/to/vbmeta.img	<sha256>
